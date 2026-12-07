@@ -10,10 +10,22 @@ CFG_PATH = os.path.join(BASE_DIR, "bot_config.json")
 
 
 def load_cfg():
-    with open(CFG_PATH, "r", encoding="utf-8") as f:
-        cfg = json.load(f)
+    """Loads config from bot_config.json, but allows Environment Variables to override."""
+    cfg = {}
+    # 1. Pehle file se padho (agar file exist karti hai)
+    if os.path.exists(CFG_PATH):
+        try:
+            with open(CFG_PATH, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+        except Exception as e:
+            print(f"Error reading config file: {e}", flush=True)
+    
+    # 2. Environment Variables check karo (Railway ke liye)
+    # Agar env var mil gaya, toh file wale data ko override kar do
     cfg["token"] = os.environ.get("BOT_TOKEN", cfg.get("token", ""))
     cfg["shop_url"] = os.environ.get("SHOP_URL", cfg.get("shop_url", "")).rstrip("/")
+    cfg["welcome_text"] = os.environ.get("WELCOME_TEXT", cfg.get("welcome_text", "🤖 Open the shop:"))
+    
     return cfg
 
 
@@ -31,7 +43,12 @@ def api_call(method, **params):
 
 def current_shop_url():
     """Re-read the live shop/tunnel URL every time so inline buttons + the webapp
-    always point to the CURRENT cloudflared URL, even after it auto-rotates."""
+    always point to the CURRENT URL, even after it auto-rotates."""
+    # Agar Railway par hai, toh environment variable se uthao
+    env_url = os.environ.get("SHOP_URL")
+    if env_url:
+        return env_url.rstrip("/")
+        
     try:
         with open(os.path.join(BASE_DIR, "current_tunnel_url"), "r", encoding="utf-8") as f:
             u = f.read().strip()
