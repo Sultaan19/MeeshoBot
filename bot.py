@@ -21,10 +21,10 @@ def load_cfg():
             print(f"Error reading config file: {e}", flush=True)
     
     # 2. Environment Variables check karo (Railway ke liye)
-    # Agar env var mil gaya, toh file wale data ko override kar do
     cfg["token"] = os.environ.get("BOT_TOKEN", cfg.get("token", ""))
     cfg["shop_url"] = os.environ.get("SHOP_URL", cfg.get("shop_url", "")).rstrip("/")
     cfg["welcome_text"] = os.environ.get("WELCOME_TEXT", cfg.get("welcome_text", "🤖 Open the shop:"))
+    cfg["bot_username"] = os.environ.get("BOT_USERNAME", cfg.get("bot_username", "MeesOrder_bot"))
     
     return cfg
 
@@ -32,6 +32,7 @@ def load_cfg():
 CFG = load_cfg()
 TOKEN = CFG["token"]
 SHOP_URL = CFG["shop_url"]
+BOT_USERNAME = CFG["bot_username"]
 API = "https://api.telegram.org/bot" + TOKEN
 
 
@@ -44,7 +45,6 @@ def api_call(method, **params):
 def current_shop_url():
     """Re-read the live shop/tunnel URL every time so inline buttons + the webapp
     always point to the CURRENT URL, even after it auto-rotates."""
-    # Agar Railway par hai, toh environment variable se uthao
     env_url = os.environ.get("SHOP_URL")
     if env_url:
         return env_url.rstrip("/")
