@@ -1,0 +1,6 @@
+__pycache__/
+*.log
+state/
+bot_config.json
+*.zip
+*.har
